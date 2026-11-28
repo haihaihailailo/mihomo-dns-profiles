@@ -13,11 +13,13 @@ const safeName = name => typeof name === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.-]
 // Applies to existing sealed records too; no per-run opt-in or ledger migration.
 const EVIDENCE_PRODUCTS = new Set(['rules', 'runtime']);
 const samePath = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
+// The Windows JS implementation walks each prefix again. Resolve each ancestor with the native API.
+const realpath = process.platform === 'win32' ? fs.realpathSync.native : fs.realpathSync;
 function ancestors(file) {
   let current = path.resolve(file);
   for (;;) {
     const s = fs.lstatSync(current);
-    assert(!s.isSymbolicLink() && samePath(fs.realpathSync(current), current), 'Linked/reparse path: ' + current);
+    assert(!s.isSymbolicLink() && samePath(realpath(current), current), 'Linked/reparse path: ' + current);
     const parent = path.dirname(current);
     if (parent === current) break;
     current = parent;
