@@ -1,0 +1,16 @@
+node_modules/
+.generated/
+ruleset/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.log
+*.bak
+*.backup
+*.tmp
+private/
+subscriptions/

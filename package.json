@@ -1,0 +1,12 @@
+{
+  "name": "mihomo-dns-profiles",
+  "private": true,
+  "scripts": {
+    "build:profiles": "node .github/scripts/build_profiles.cjs",
+    "check:profiles": "node .github/scripts/build_profiles.cjs --check",
+    "test": "python .github/scripts/validate_health_checks.py"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1"
+  }
+}

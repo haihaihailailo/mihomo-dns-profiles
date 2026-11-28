@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "root": ".generated",
+  "budgetBytes": 1610612736,
+  "diskMarginBytes": 268435456,
+  "auditLimitBytes": 67108864,
+  "logMaxBytes": 104857600,
+  "logMaxAgeDays": 7,
+  "sourceBuildMaxBytes": 4194304,
+  "reservations": {
+    "rules": 352321536,
+    "endpoints": 2097152,
+    "runtime": 268435456
+  },
+  "rationale": "Source builds and isolated checks reserve their peak output space. Managed artifacts and audit records share the configured budget. The disk margin stays available for atomic metadata updates and other users."
+}
