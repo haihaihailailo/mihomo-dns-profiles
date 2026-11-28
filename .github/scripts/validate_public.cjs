@@ -3,8 +3,37 @@ const assert = require('node:assert/strict');
 const { read, parse, evaluate, renderProfiles } = require('./build_profiles.cjs');
 const { routerConfig, renderRouterOverrides } = require('./build_router_profiles.cjs');
 
+const { tuneMihomo } = require('./tune_mihomo.cjs');
+
+function checkLegacyGroups(config) {
+  const before = structuredClone(config);
+  const name = '日本-自动', groups = before['proxy-groups'];
+  const index = groups.findIndex(g => g.name === name);
+  const region = groups[index];
+  assert.equal(region.type, 'url-test');
+  // This label comes from an earlier profile and can differ from today's reserve label.
+  const label = '旧-来源', marker = '【' + label + '】';
+  const primary = name + '-常用', reserve = name + '-' + label + '兜底';
+  const base = (region['exclude-filter'] || '').replace(/^\(\?i\)/, '');
+  const exclude = term => '(?i)(?:' + (base ? base + '|' : '') + term + ')';
+  groups[index] = { name, type: 'fallback', proxies: [primary, reserve] };
+  if (Object.hasOwn(region, 'hidden')) groups[index].hidden = region.hidden;
+  groups.push({ ...region, name: primary, hidden: true, 'exclude-filter': exclude(marker) },
+    { ...region, name: reserve, hidden: true, 'exclude-filter': exclude('^(?!.*' + marker + ')') });
+  const broken = structuredClone(before);
+  broken['proxy-groups'].pop();
+  assert.throws(() => tuneMihomo(broken), /兜底结构不完整/);
+  assert.deepEqual(tuneMihomo(before), tuneMihomo(structuredClone(config)));
+
+  const custom = structuredClone(config);
+  const fallback = { name: '自选', type: 'fallback', proxies: ['自选-常用', '自选-其他兜底'] };
+  custom['proxy-groups'].push(fallback);
+  assert.deepEqual(tuneMihomo(custom)['proxy-groups'].find(g => g.name === '自选'), fallback);
+}
+
 for (const profile of renderProfiles()) {
   const { stem, environment, config } = profile;
+  checkLegacyGroups(config);
   const input = {
     proxies: [{ name: 'sample', type: 'ss', server: 'edge.example', port: 443, udp: false }],
     hosts: { 'edge.example': 'relay.example' }, tun: { enable: false }, dns: { listen: '127.0.0.1:1053' },

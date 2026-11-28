@@ -4279,29 +4279,39 @@ function tuneMihomo(config) {
     }
     return value;
   }
-  const reserveMarker = "【备用】";
-  const primaryName = name => name + "-常用";
-  const reserveName = name => name + "-备用兜底";
-  // 迁移旧版时仅展开本仓库生成的两层结构，再沿用原地区筛选；不累加组。
+  // Older profiles encoded the source label in both helper selectors and their names.
+  const reserveSuffix = "兜底";
+  const isLegacyHelper = item => item?.type === "url-test" && item.hidden === true && item["include-all"] === true;
+  function endsWithMarker(filter, marker) {
+    return typeof filter === "string" && filter.startsWith("(?i)(?:")
+      && (filter === "(?i)(?:" + marker + ")" || filter.endsWith("|" + marker + ")"));
+  }
   const ownedHelpers = new Set();
   const restored = groups.map(group => {
-    if (group.type !== "fallback" || !Array.isArray(group.proxies)
-      || group.proxies.length !== 2 || group.proxies[0] !== primaryName(group.name)
-      || group.proxies[1] !== reserveName(group.name)) return group;
-    const primary = groups.find(item => item.name === primaryName(group.name));
-    const reserve = groups.find(item => item.name === reserveName(group.name));
-    if (!primary || !reserve || primary.type !== "url-test" || reserve.type !== "url-test") {
+    if (group.type !== "fallback" || !Array.isArray(group.proxies) || group.proxies.length !== 2) return group;
+    const [primaryName, reserveName] = group.proxies, prefix = group.name + "-";
+    if (primaryName !== prefix + "常用" || typeof reserveName !== "string"
+      || !reserveName.startsWith(prefix) || !reserveName.endsWith(reserveSuffix)) return group;
+    const label = reserveName.slice(prefix.length, -reserveSuffix.length);
+    if (!label || label.trim() !== label || label.length > 128 || /[\r\n【】]/.test(label)) return group;
+    const primary = groups.find(item => item.name === primaryName);
+    const reserve = groups.find(item => item.name === reserveName);
+    const reserveMarker = "【" + label + "】";
+    const exclude = originalExclude(primary?.["exclude-filter"]);
+    const excludesReserve = isLegacyHelper(primary) && endsWithMarker(exclude, reserveMarker);
+    const selectsReserve = isLegacyHelper(reserve) && (reserve.filter === "(?i)" + reserveMarker
+      || endsWithMarker(reserve["exclude-filter"], "^(?!.*" + reserveMarker + ")"));
+    // Similar names alone do not establish that the group belongs to this migration.
+    if (!excludesReserve && !selectsReserve) return group;
+    if (!excludesReserve || !selectsReserve) {
       throw new Error("备用兜底结构不完整：" + group.name);
     }
     const result = { ...primary, name: group.name };
     if (Object.prototype.hasOwnProperty.call(group, "hidden")) result.hidden = group.hidden;
     else delete result.hidden;
-    const exclude = originalExclude(primary["exclude-filter"]);
     const tail = "|" + reserveMarker + ")";
     if (exclude === "(?i)(?:" + reserveMarker + ")") delete result["exclude-filter"];
-    else if (exclude.startsWith("(?i)(?:") && exclude.endsWith(tail)) {
-      result["exclude-filter"] = "(?i)" + exclude.slice("(?i)(?:".length, -tail.length);
-    } else throw new Error("常用组来源排除不符合预期：" + group.name);
+    else result["exclude-filter"] = "(?i)" + exclude.slice("(?i)(?:".length, -tail.length);
     ownedHelpers.add(primary.name); ownedHelpers.add(reserve.name);
     return result;
   });

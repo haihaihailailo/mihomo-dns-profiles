@@ -1,5 +1,5 @@
 'use strict';
-// Memory-only fixtures for the collection operator and response transformer.
+// Shared, memory-only checks for the collection operator and response transformer.
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
@@ -7,66 +7,71 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const YAML = require('yaml');
-const intake = require('../../maintenance/sub-store-unified.cjs');
-const fixtureSettings = { excludeFlowSources: ['reserve'], countAllCollections: ['sample-reserve'] };
-const buildUnifiedScripts = () => intake.buildUnifiedScripts(fixtureSettings);
-const prepareUnifiedCollection = (collection, sha, tag) =>
-  intake.prepareUnifiedCollection(collection, sha, tag, fixtureSettings);
-const buildIntakeAuditPreview = collection => intake.buildIntakeAuditPreview(collection, fixtureSettings);
 const clone = value => JSON.parse(JSON.stringify(value));
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
-const scripts = buildUnifiedScripts();
 const quota = 'upload=10; download=20; total=1000';
-const collection = { name: 'sample-primary', displayName: '示例主用', subscriptions: ['reserve', 'old'], subscriptionTags: [],
-  ignoreFailedRemoteSub: true, firstSubFlow: true, untouched: { keep: true }, process: [
-    { type: 'Quick Setting Operator', args: { udp: 'DEFAULT' } },
-    { type: 'Regex Filter', args: { regex: ['到期'], keep: false } },
-    { type: 'Script Operator', args: { mode: 'script', content: 'old quota' } },
-    { type: 'Response Transformer', args: { mode: 'script', content: 'old DNS' } },
-  ] };
-const candidate = prepareUnifiedCollection(collection, sha(JSON.stringify(collection)));
-const node = (source, name = 'Singapore', server = source + '.example.test') => ({
-  name, type: 'ss', server, port: 443, cipher: 'aes-128-gcm', password: 'synthetic-only',
-  udp: false, tfo: false, mptcp: false, _subName: source,
-});
-const source = (name, extra = {}) => ({ name, displayName: name === 'reserve' ? '备用' : name,
-  source: 'remote', url: 'https://' + name + '.invalid/sub#cacheKey=keep-original', tag: [], ...extra });
-const subs = [source('reserve'), source('old'), source('new', { tag: ['多源'] })];
-function environment({ sources = subs, nodes = [node('reserve'), node('old'), node('new')], raw,
-  flow = () => quota, cache = new Map(), sharedResource, options = {}, settings = {}, envProxy, col = candidate } = {}) {
-  const calls = [], logs = [], cacheWrites = [];
-  const db = { subs: sources, settings: { defaultFlowUserAgent: 'synthetic-UA', ...settings } };
-  const opts = { _req: { query: { target: 'ClashMeta' } }, ...options };
-  const context = { source: { _collection: col }, raw: raw || Object.fromEntries(sources.map(s => [s.name, ['ss://synthetic']])) };
-  const realm = vm.createContext({ URL, setTimeout, clearTimeout, ProxyUtils: { yaml: { safeLoad: YAML.parse, safeDump: YAML.stringify } },
-    $options: opts, $substore: { read: key => db[key], write: () => { throw Error('collection database write forbidden'); },
-      info: x => logs.push(x), error: x => logs.push(x) },
-    scriptResourceCache: sharedResource || { get: key => cache.get(key), set: (key, value, ttl) => { cache.set(key, clone(value)); cacheWrites.push({ key, value: clone(value), ttl }); } },
-    flowUtils: { getFlowHeaders: async (...args) => { calls.push(args); return flow(...args); },
-      normalizeFlowHeader: value => ({ 'subscription-userinfo': value }) },
-    require: name => {
-      if (name === 'process') return { env: { SUB_STORE_BACKEND_DEFAULT_PROXY: envProxy } };
-      assert.equal(name, 'crypto'); return crypto;
-    },
+
+function createFixture(intake, settings, primaryCollection) {
+  const { excludeFlowSources, countAllCollections, reserveLabel } = { ...intake.DEFAULT_SETTINGS, ...settings };
+  const [reserveSource] = excludeFlowSources, [reserveCollection] = countAllCollections;
+  assert(reserveSource && reserveCollection, 'fixture needs a reserve source and a separate quota collection');
+  const scripts = intake.buildUnifiedScripts(settings);
+  const prepareUnifiedCollection = (collection, sha, tag) =>
+    intake.prepareUnifiedCollection(collection, sha, tag, settings);
+  const buildIntakeAuditPreview = collection => intake.buildIntakeAuditPreview(collection, settings);
+  const collection = { name: primaryCollection, displayName: '示例主用', subscriptions: [reserveSource, 'old'], subscriptionTags: [],
+    ignoreFailedRemoteSub: true, firstSubFlow: true, untouched: { keep: true }, process: [
+      { type: 'Quick Setting Operator', args: { udp: 'DEFAULT' } },
+      { type: 'Regex Filter', args: { regex: ['到期'], keep: false } },
+      { type: 'Script Operator', args: { mode: 'script', content: 'old quota' } },
+      { type: 'Response Transformer', args: { mode: 'script', content: 'old DNS' } },
+    ] };
+  const candidate = prepareUnifiedCollection(collection, sha(JSON.stringify(collection)));
+  const node = (source, name = 'Singapore', server = (source === reserveSource ? 'reserve' : source) + '.example.test') => ({
+    name, type: 'ss', server, port: 443, cipher: 'aes-128-gcm', password: 'synthetic-only',
+    udp: false, tfo: false, mptcp: false, _subName: source,
   });
-  vm.runInContext(scripts.operator + '\n' + scripts.response, realm, { timeout: 1000 });
-  async function run() {
-    realm.nodes = clone(nodes); realm.context = context;
-    return clone(await vm.runInContext('operator(nodes,"ClashMeta",context)', realm, { timeout: 1000 }));
+  const source = (name, extra = {}) => ({ name, displayName: name === reserveSource ? reserveLabel : name,
+    source: 'remote', url: 'https://' + (name === reserveSource ? 'reserve' : name) + '.invalid/sub#cacheKey=keep-original', tag: [], ...extra });
+  const subs = [source(reserveSource), source('old'), source('new', { tag: ['多源'] })];
+  function environment({ sources = subs, nodes = [node(reserveSource), node('old'), node('new')], raw,
+    flow = () => quota, cache = new Map(), sharedResource, options = {}, settings = {}, envProxy, col = candidate } = {}) {
+    const calls = [], logs = [], cacheWrites = [];
+    const db = { subs: sources, settings: { defaultFlowUserAgent: 'synthetic-UA', ...settings } };
+    const opts = { _req: { query: { target: 'ClashMeta' } }, ...options };
+    const context = { source: { _collection: col }, raw: raw || Object.fromEntries(sources.map(s => [s.name, ['ss://synthetic']])) };
+    const realm = vm.createContext({ URL, setTimeout, clearTimeout, ProxyUtils: { yaml: { safeLoad: YAML.parse, safeDump: YAML.stringify } },
+      $options: opts, $substore: { read: key => db[key], write: () => { throw Error('collection database write forbidden'); },
+        info: x => logs.push(x), error: x => logs.push(x) },
+      scriptResourceCache: sharedResource || { get: key => cache.get(key), set: (key, value, ttl) => { cache.set(key, clone(value)); cacheWrites.push({ key, value: clone(value), ttl }); } },
+      flowUtils: { getFlowHeaders: async (...args) => { calls.push(args); return flow(...args); },
+        normalizeFlowHeader: value => ({ 'subscription-userinfo': value }) },
+      require: name => {
+        if (name === 'process') return { env: { SUB_STORE_BACKEND_DEFAULT_PROXY: envProxy } };
+        assert.equal(name, 'crypto'); return crypto;
+      },
+    });
+    vm.runInContext(scripts.operator + '\n' + scripts.response, realm, { timeout: 1000 });
+    async function run() {
+      realm.nodes = clone(nodes); realm.context = context;
+      return clone(await vm.runInContext('operator(nodes,"ClashMeta",context)', realm, { timeout: 1000 }));
+    }
+    function transform(nodes_, target = 'ClashMeta', body, responseHeaders = {}) {
+      opts._req.query.target = target;
+      realm.response = { body: body === undefined ? YAML.stringify({ proxies: nodes_.map(p => {
+        const result = clone(p); delete result._subName; return result;
+      }) }) : body, headers: responseHeaders, status: 200 };
+      realm.responseContext = { source: context.source };
+      return clone(vm.runInContext('transformFunction(response,responseContext)', realm, { timeout: 1000 }));
+    }
+    return { run, transform, opts, context, realm, calls, cache, cacheWrites, db, nodes, logs };
   }
-  function transform(nodes_, target = 'ClashMeta', body, responseHeaders = {}) {
-    opts._req.query.target = target;
-    realm.response = { body: body === undefined ? YAML.stringify({ proxies: nodes_.map(p => {
-      const result = clone(p); delete result._subName; return result;
-    }) }) : body, headers: responseHeaders, status: 200 };
-    realm.responseContext = { source: context.source };
-    return clone(vm.runInContext('transformFunction(response,responseContext)', realm, { timeout: 1000 }));
-  }
-  return { run, transform, opts, context, realm, calls, cache, cacheWrites, db, nodes, logs };
+  return { reserveSource, reserveCollection, reserveLabel, scripts, prepareUnifiedCollection,
+    buildIntakeAuditPreview, collection, candidate, node, source, subs, environment };
 }
 
-(async () => {
-  if (process.platform === 'win32' && process.env.SUBSTORE_TEST_POLICY_PATH) {
+async function runUnifiedChecks({ intake, settings, profileRoot, primaryCollection = 'sample-primary', requireMemoryPolicy = false }) {
+  if (process.platform === 'win32' && (requireMemoryPolicy || process.env.SUBSTORE_TEST_POLICY_PATH)) {
     const file = process.env.SUBSTORE_TEST_POLICY_PATH;
     assert(file && process.env.SUBSTORE_TEST_POLICY_SHA256, 'outer memory policy receipt required');
     const raw = fs.readFileSync(file); assert.equal(sha(raw), process.env.SUBSTORE_TEST_POLICY_SHA256);
@@ -78,6 +83,9 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
     assert(os.freemem() >= (policy.profiles[profile].hostReserveMiB + 64) * 1024 ** 2, 'selected host reserve');
   }
   if (process.platform === 'win32' && !process.env.SUBSTORE_TEST_POLICY_PATH) assert(os.freemem() >= 1088 * 1024 ** 2, 'available memory');
+  const { reserveSource, reserveCollection, reserveLabel, scripts, prepareUnifiedCollection,
+    buildIntakeAuditPreview, collection, candidate, node, source, subs, environment } =
+    createFixture(intake, settings, primaryCollection);
   assert.deepEqual(collection.subscriptionTags, []); assert.equal(collection.firstSubFlow, true);
   assert.deepEqual(candidate.subscriptions, collection.subscriptions);
   assert.deepEqual(candidate.process.slice(0, 2), collection.process.slice(0, 2));
@@ -85,18 +93,18 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.deepEqual(candidate.subscriptionTags, ['多源']); assert.equal(candidate.firstSubFlow, false);
   assert.throws(() => prepareUnifiedCollection(collection, 'wrong'), /identity mismatch/);
   assert.throws(() => prepareUnifiedCollection({ ...collection, process: [] }, sha(JSON.stringify({ ...collection, process: [] }))), /layout/);
-  const withCompatibility = { ...clone(collection), name: 'sample-reserve', subscriptions: ['reserve'], subscriptionTags: ['备用'],
+  const withCompatibility = { ...clone(collection), name: reserveCollection, subscriptions: [reserveSource], subscriptionTags: ['备用'],
     process: [{ type: 'Script Operator', customName: '组合兼容处理（原始输入）', args: { mode: 'script',
       content: '// Existing source-specific compatibility lives only on collections. New sources require no script.\nconst SOURCE_COMPATIBILITY = {};\n' } }, ...clone(collection.process)] };
   const reviewedCompatibility = clone(withCompatibility);
   const reserveCandidate = prepareUnifiedCollection(withCompatibility, sha(JSON.stringify(withCompatibility)), '备用');
   assert.deepEqual(withCompatibility, reviewedCompatibility);
   assert.deepEqual(reserveCandidate.process.slice(0, 3), reviewedCompatibility.process.slice(0, 3));
-  assert.deepEqual(reserveCandidate.subscriptions, ['reserve']);
+  assert.deepEqual(reserveCandidate.subscriptions, [reserveSource]);
   assert.deepEqual(reserveCandidate.subscriptionTags, ['备用'], 'reserve must never be joined to the main tag');
   assert.equal(reserveCandidate.process[3].args.content, scripts.operator);
   assert.equal(reserveCandidate.process[4].args.content, scripts.response);
-  const reserveNodes = [node('reserve')];
+  const reserveNodes = [node(reserveSource)];
   const reserve = environment({ col: reserveCandidate, nodes: reserveNodes, flow: () => quota + '; expire=' });
   const reserveOutput = await reserve.run();
   assert.deepEqual(reserve.calls.map(args => new URL(args[0]).hostname), ['reserve.invalid']);
@@ -116,13 +124,13 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.equal(noReserveQuota.opts._res.headers['x-substore-flow-state'], 'unavailable');
   const secondFlowUrl = 'https://reserve-quota.invalid/quota#noFlow';
   const reserveSources = [
-    source('reserve', { tag: ['备用'], url: 'https://reserve.invalid/sub#noFlow' }),
+    source(reserveSource, { tag: ['备用'], url: 'https://reserve.invalid/sub#noFlow' }),
     source('second', { tag: ['备用', '不计流量'], noFlow: true,
       url: 'https://second.invalid/sub#' + encodeURIComponent(JSON.stringify({ noFlow: true, flowUrl: secondFlowUrl })) }),
     source('primaryOnly', { tag: ['多源'] }),
   ];
   const mixedReserve = { col: reserveCandidate, sources: reserveSources,
-    nodes: [node('reserve'), node('second'), node('second', 'SG 02', 'sg2.example.test')] };
+    nodes: [node(reserveSource), node('second'), node('second', 'SG 02', 'sg2.example.test')] };
   const allReserve = environment({ ...mixedReserve, flow: url => url.includes('reserve.invalid') ? quota : 'upload=5; download=7; total=200' });
   const allOutput = await allReserve.run();
   assert.equal(allOutput.length, 3);
@@ -152,15 +160,15 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.throws(() => prepareUnifiedCollection(disabled, sha(JSON.stringify(disabled))), /layout/);
   const e = environment(); const out = await e.run();
   assert.equal(out.length, 3); assert.equal(out[2].name, '【new】Singapore');
-  assert.equal(out[0].name, '🛟【备用】Singapore'); assert.equal(e.calls.length, 2);
-  assert(!e.calls.some(args => args[0].includes('reserve')));
+  assert.equal(out[0].name, '🛟【' + reserveLabel + '】Singapore'); assert.equal(e.calls.length, 2);
+  assert(!e.calls.some(args => args[0].includes('reserve.invalid')));
   assert.equal(e.opts._res.headers['subscription-userinfo'], 'upload=20; download=40; total=2000');
   assert.equal(e.opts._res.headers['x-substore-flow-state'], 'available');
-  assert.deepEqual(e.nodes, [node('reserve'), node('old'), node('new')]);
+  assert.deepEqual(e.nodes, [node(reserveSource), node('old'), node('new')]);
   assert.deepEqual(out.map(p => [p.udp, p.tfo, p.mptcp]), [[false, false, false], [false, false, false], [false, false, false]]);
   const idempotent = environment({ nodes: out }); assert.deepEqual(await idempotent.run(), out);
   const lateSource = environment({ sources: [subs[0], subs[1], source('龘新来源', { tag: ['多源'] })],
-    nodes: [node('reserve'), node('old'), node('龘新来源')] });
+    nodes: [node(reserveSource), node('old'), node('龘新来源')] });
   const lateNodes = await lateSource.run();
   assert.equal(lateNodes.map(p => p.name).sort().at(-1), lateNodes[0].name,
     '名称排在备用之后的新机场也必须先于兜底');
@@ -172,7 +180,7 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   const uri = e.transform(out, 'Surge', 'ss://unchanged'); assert.equal(uri.body, 'ss://unchanged');
   assert.equal(e.transform(out, 'JSON', '[{"server":"x"}]').body, '[{"server":"x"}]');
   assert.equal(YAML.parse(e.transform(out).body).dns, undefined);
-  const raw = { reserve: ['ss://synthetic'], old: ['hosts:\n  old.example.test: alias.example.test\ndns:\n  nameserver-policy:\n    "+.example.test": [https://1.1.1.1/dns-query]\n    unrelated.test: [https://2.2.2.2/dns-query]\n'],
+  const raw = { [reserveSource]: ['ss://synthetic'], old: ['hosts:\n  old.example.test: alias.example.test\ndns:\n  nameserver-policy:\n    "+.example.test": [https://1.1.1.1/dns-query]\n    unrelated.test: [https://2.2.2.2/dns-query]\n'],
     new: ['dns:\n  proxy-server-nameserver: [https://9.9.9.9:8446/dns-query]\n  nameserver: [https://8.8.8.8/dns-query]\n'] };
   const dns = environment({ raw }); const changed = await dns.run();
   assert.equal(changed[1].server, 'alias.example.test'); assert.equal(changed[1].udp, false);
@@ -192,7 +200,7 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.equal(response.headers.ETag, undefined); assert.equal(response.headers['Content-Length'], undefined);
   assert.equal(response.headers['subscription-userinfo'], quota); assert.equal(response.headers['custom-header'], 'keep');
   assert(!JSON.stringify(response.headers).includes('8446'));
-  const bootstrap = environment({ raw: { reserve: ['dns:\n  proxy-server-nameserver: [https://dns.alidns.com/dns-query, https://doh.pub/dns-query]\n'],
+  const bootstrap = environment({ raw: { [reserveSource]: ['dns:\n  proxy-server-nameserver: [https://dns.alidns.com/dns-query, https://doh.pub/dns-query]\n'],
     old: ['dns:\n  proxy-server-nameserver: [udp://127.0.0.1:7874, udp://10.0.0.1:53, "tls://[::1]:853"]\n'],
     new: ['dns:\n  proxy-server-nameserver: [https://resolver.example.test:8446/private/dns-query]\n'] } });
   const bootstrapOut = await bootstrap.run();
@@ -202,9 +210,9 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   });
   assert.equal(bootstrapOut.length, 3);
   // DNS names are case-insensitive; the trailing root dot must not drop a retained hosts chain.
-  const canonicalHosts = environment({ nodes: [node('reserve'), node('old'), {
+  const canonicalHosts = environment({ nodes: [node(reserveSource), node('old'), {
     ...node('new', 'US TLS', 'EDGE.Example.Test.'), type: 'trojan', password: 'synthetic-only',
-  }], raw: { reserve: ['ss://synthetic'], old: ['ss://synthetic'], new: [YAML.stringify({
+  }], raw: { [reserveSource]: ['ss://synthetic'], old: ['ss://synthetic'], new: [YAML.stringify({
     hosts: { 'EDGE.EXAMPLE.TEST.': 'Alias.Example.Test.', 'ALIAS.EXAMPLE.TEST.': '192.0.2.7', 'unrelated.test': '192.0.2.8' },
     dns: { 'proxy-server-nameserver-policy': { 'edge.example.test': ['https://resolver.example.test/dns-query#DIRECT'] } },
   })] } });
@@ -212,8 +220,8 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   const canonicalExport = YAML.parse(canonicalHosts.transform(canonicalNodes).body);
   assert.deepEqual(canonicalExport.hosts, { 'edge.example.test': 'alias.example.test', 'alias.example.test': '192.0.2.7' });
   assert.equal(canonicalExport.proxies[2].server, 'EDGE.Example.Test.', 'TLS node identity must not be rewritten');
-  const aliasPolicies = environment({ nodes: [node('reserve'), node('old', 'US alias', 'edge.old.example.test'), node('new')],
-    raw: { reserve: ['ss://synthetic'], new: ['ss://synthetic'], old: [YAML.stringify({
+  const aliasPolicies = environment({ nodes: [node(reserveSource), node('old', 'US alias', 'edge.old.example.test'), node('new')],
+    raw: { [reserveSource]: ['ss://synthetic'], new: ['ss://synthetic'], old: [YAML.stringify({
       hosts: { 'edge.old.example.test': 'alias.remote.test' },
       dns: { 'nameserver-policy': { '+.old.example.test': ['https://broad.example.test/dns-query'],
         'EDGE.OLD.EXAMPLE.TEST.': ['https://exact.example.test/dns-query'] } },
@@ -222,14 +230,14 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.deepEqual(YAML.parse(aliasPolicies.transform(aliasNodes).body).dns['proxy-server-nameserver-policy'], {
     'alias.remote.test': ['https://exact.example.test/dns-query'],
   });
-  const conflictingExact = environment({ raw: { reserve: ['ss://synthetic'], old: ['ss://synthetic'], new: [YAML.stringify({
+  const conflictingExact = environment({ raw: { [reserveSource]: ['ss://synthetic'], old: ['ss://synthetic'], new: [YAML.stringify({
     dns: { 'nameserver-policy': { 'NEW.EXAMPLE.TEST.': ['https://one.example.test/dns-query'],
       'new.example.test': ['https://two.example.test/dns-query'] } },
   })] } });
   await assert.rejects(conflictingExact.run(), /ambiguous node DNS/);
   for (const file of ['防DNS泄露-国内版.js', '防DNS泄露-国外版.js']) {
     const realm = vm.createContext({ input: clone(canonicalExport) });
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), realm, { timeout: 1000 });
+    vm.runInContext(fs.readFileSync(path.join(profileRoot, file), 'utf8'), realm, { timeout: 1000 });
     const merged = clone(vm.runInContext('main(input)', realm, { timeout: 1000 }));
     assert.deepEqual(merged.hosts, canonicalExport.hosts);
     assert.deepEqual(merged.dns['proxy-server-nameserver-policy'], canonicalExport.dns['proxy-server-nameserver-policy']);
@@ -237,10 +245,10 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   }
   const failedRaw = environment({ raw: { ...raw, new: undefined } }); await assert.rejects(failedRaw.run(), /raw context/);
   const cycle = environment({ raw: { ...raw, old: ['hosts:\n  old.example.test: old.example.test\n'] } }); await assert.rejects(cycle.run(), /cyclic/);
-  const collision = environment({ nodes: [node('reserve'), node('old', 'same', 'shared.test'), node('new', 'same', 'shared.test')],
+  const collision = environment({ nodes: [node(reserveSource), node('old', 'same', 'shared.test'), node('new', 'same', 'shared.test')],
     raw: { ...raw, old: ['dns:\n  proxy-server-nameserver: [https://1.1.1.1/dns-query]\n'] } });
   await assert.rejects(collision.run(), /incompatible|conflicting/);
-  const missing = environment({ nodes: [node('reserve'), node('old'), node('unknown')] }); await assert.rejects(missing.run(), /unknown node source/);
+  const missing = environment({ nodes: [node(reserveSource), node('old'), node('unknown')] }); await assert.rejects(missing.run(), /unknown node source/);
   const labels = environment({ sources: [subs[0], { ...subs[1], displayName: '星海' }, { ...subs[2], displayName: ' 星海 ' }] });
   const conflict = { message: 'unified intake: 单条订阅 "old" 和 "new" 的来源显示名重复："星海"' };
   for (const script of [scripts.operator, buildIntakeAuditPreview(candidate).process.at(-2).args.content]) {
@@ -281,22 +289,22 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   const external = await environment({ nodes: [{ ...node('old'), 'dialer-proxy': '节点选择' }] }).run();
   assert.equal(external[0]['dialer-proxy'], '节点选择');
   assert.deepEqual(clone(rawChain.opts._unifiedIntakeAudit.sources).map(s => [s.source, s.exported, s.freshness]),
-    [['reserve', 0, 'unknown'], ['old', 2, 'unknown'], ['new', 1, 'unknown']]);
+    [[reserveSource, 0, 'unknown'], ['old', 2, 'unknown'], ['new', 1, 'unknown']]);
   assert(!JSON.stringify(rawChain.transform(chainOutput)).includes('_unifiedIntakeAudit'));
   const previewEnv = environment({ nodes: [node('old')] });
   const auditPreview = buildIntakeAuditPreview(candidate);
   vm.runInContext(auditPreview.process.at(-2).args.content, previewEnv.realm);
   const [report] = await previewEnv.run();
-  assert.deepEqual(report.missing, ['reserve', 'new']);
+  assert.deepEqual(report.missing, [reserveSource, 'new']);
   assert.deepEqual(report.audit.sources.map(s => [s.source, s.input, s.exported, s.quotaState]),
-    [['reserve', 0, 0, 'excluded'], ['old', 1, 1, 'available'], ['new', 0, 0, 'unavailable']]);
+    [[reserveSource, 0, 0, 'excluded'], ['old', 1, 1, 'available'], ['new', 0, 0, 'unavailable']]);
   assert(!JSON.stringify(report).includes('synthetic-only'));
   assert.equal(candidate.process.at(-2).args.content, scripts.operator);
   const noNodes = environment({ nodes: [] });
   await assert.rejects(noNodes.run(), /no usable nodes/);
   vm.runInContext(auditPreview.process.at(-2).args.content, noNodes.realm);
   const [emptyReport] = await noNodes.run();
-  assert.deepEqual(emptyReport.missing, ['reserve', 'old', 'new']);
+  assert.deepEqual(emptyReport.missing, [reserveSource, 'old', 'new']);
   assert.deepEqual(emptyReport.audit.sources.map(s => s.quotaState), ['excluded', 'unavailable', 'unavailable']);
   assert.equal(noNodes.calls.length, 0);
   const noQuota = environment({ flow: () => undefined, sources: [subs[0], subs[1], { ...subs[2], subUserinfo: quota }] });
@@ -328,7 +336,7 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.deepEqual(explicit[3].smux, { enabled: true, protocol: 'h2mux' }); assert.equal(explicit[3]['udp-over-tcp'], true);
   assert(explicit.every(p => p.udp === false), 'explicit UDP disable survives all defaults');
   console.log('Collection exact dedup, source identity, name collisions, UDP/native reuse defaults and five-processor preservation PASS');
-  const info = environment({ nodes: [node('reserve'), node('new', 'TRAFFIC: 1 GB'), node('old')] }); assert.equal((await info.run()).length, 2);
+  const info = environment({ nodes: [node(reserveSource), node('new', 'TRAFFIC: 1 GB'), node('old')] }); assert.equal((await info.run()).length, 2);
   assert.equal(info.opts._res.headers['x-substore-flow-state'], 'partial');
   const zero = environment({ flow: () => 'upload=0; download=0; total=0' }); await zero.run(); assert.equal(zero.opts._res.headers['subscription-userinfo'], 'upload=0; download=0; total=0');
   const unknown = environment({ flow: () => undefined }); await unknown.run(); assert.equal(unknown.opts._res.headers['subscription-userinfo'], null);
@@ -336,8 +344,8 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   const partial = environment({ flow: url => url.includes('old') ? quota : undefined }); await partial.run();
   assert.equal(partial.opts._res.headers['x-substore-flow-state'], 'partial'); assert.equal(partial.opts._res.headers['x-substore-flow-missing'], '1');
   for (const [name, noFlow, query] of [
-    ['sample-primary', false, { target: 'ClashMeta', noFlow: 'true' }],
-    ['sample-reserve', true, { target: 'ClashMeta' }],
+    [primaryCollection, false, { target: 'ClashMeta', noFlow: 'true' }],
+    [reserveCollection, true, { target: 'ClashMeta' }],
   ]) {
     const skipped = environment({
       nodes: [node('old')], options: { _req: { query } },
@@ -374,7 +382,7 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
     await new Promise(resolve => setImmediate(resolve));
   }
   const excluded = environment({ sources: [subs[0], subs[1], { ...subs[2], tag: ['多源', '不计流量'] }] }); await excluded.run(); assert.equal(excluded.calls.length, 1);
-  const failedSource = environment({ nodes: [node('reserve'), node('old')], raw: { reserve: ['ss://x'], old: ['ss://x'], new: [] } });
+  const failedSource = environment({ nodes: [node(reserveSource), node('old')], raw: { [reserveSource]: ['ss://x'], old: ['ss://x'], new: [] } });
   await failedSource.run(); assert.equal(failedSource.calls.length, 1);
   assert.equal(failedSource.opts._res.headers['subscription-userinfo'], quota);
   assert.equal(failedSource.opts._res.headers['x-substore-flow-state'], 'partial');
@@ -406,8 +414,8 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   await expired.run(); assert.equal(expired.opts._res.headers['subscription-userinfo'], null);
   const drift = environment({ cache: e.cache, sources: [subs[0], { ...subs[1], url: 'https://different.invalid/sub' }, subs[2]], flow: () => undefined });
   await drift.run(); assert.equal(drift.opts._res.headers['x-substore-flow-state'], 'partial');
-  const legacy = environment({ flow: () => undefined, sources: [subs[0], source('Flow cloud', { tag: ['多源'] })], nodes: [node('reserve'), node('Flow cloud')],
-    col: { ...candidate, subscriptions: ['reserve'] } });
+  const legacy = environment({ flow: () => undefined, sources: [subs[0], source('Flow cloud', { tag: ['多源'] })], nodes: [node(reserveSource), node('Flow cloud')],
+    col: { ...candidate, subscriptions: [reserveSource] } });
   const md5 = crypto.createHash('md5').update('synthetic-UAhttps://Flow cloud.invalid/sub').digest('hex');
   legacy.cache.set('flow-last-good-flower-v1', { fingerprint: md5, flow: quota, observedAt: Date.now() - 3600000 });
   const legacySource = legacy.db.subs[1];
@@ -468,7 +476,7 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
     assert(!config.body.includes('quotaState') && !JSON.stringify(env.opts._res).includes('input.invalid'));
     return env;
   }
-  const emptySource = await coldDownload(baseUrl, [node('reserve')]);
+  const emptySource = await coldDownload(baseUrl, [node(reserveSource)]);
   assert.equal(emptySource.calls.length, 0); assert.equal(retryCache.size, 0);
   const cold = await coldDownload(baseUrl);
   assert.equal(cold.calls.length, 1); assert.equal(cold.cacheWrites.length, 1);
@@ -584,11 +592,11 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   assert.equal(hiddenRoute.calls.length, 2);
   assert.equal(hiddenRoute.cacheWrites.length, 0);
   console.log('Missing eligible sources, proxy-bound cold/warm quota, malformed or overflowing totals and cache failures preserve node/DNS exports PASS');
-  const us = environment({ nodes: [node('reserve', '美国 01'), node('old', '美国 01'), node('new', '美国 01')], raw });
+  const us = environment({ nodes: [node(reserveSource, '美国 01'), node('old', '美国 01'), node('new', '美国 01')], raw });
   const usNodes = await us.run(), nodeConfig = YAML.parse(us.transform(usNodes).body);
   for (const file of ['防DNS泄露-国内版.js', '防DNS泄露-国外版.js']) {
     const realm = vm.createContext({ config: clone(nodeConfig) });
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '../..', file), 'utf8'), realm, { timeout: 1000 });
+    vm.runInContext(fs.readFileSync(path.join(profileRoot, file), 'utf8'), realm, { timeout: 1000 });
     const config = clone(vm.runInContext('main(config)', realm, { timeout: 1000 }));
     const groups = Object.fromEntries(config['proxy-groups'].map(g => [g.name, g]));
     const matches = (group, name) => new RegExp((group.filter || '.*').replace(/^\(\?i\)/, ''), 'i').test(name) &&
@@ -596,7 +604,7 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
     assert.equal(groups['自动选择'].type, 'fallback');
     assert.equal(groups['自动选择'].proxies, undefined);
     assert(matches(groups['自动选择'], usNodes[0].name));
-    assert(usNodes[0].name.startsWith('🛟【备用】'));
+    assert(usNodes[0].name.startsWith('🛟【' + reserveLabel + '】'));
     assert.deepEqual(usNodes.map(p => p.name).sort().slice(-1), [usNodes[0].name]);
     assert(matches(groups['美国-AI-自动'], usNodes[0].name));
     assert.equal(groups['美国-自动'].type, 'url-test');
@@ -608,4 +616,15 @@ function environment({ sources = subs, nodes = [node('reserve'), node('old'), no
   console.log('Both public JS overrides: regional and AI probes / reserve AI eligibility / dedicated DNS preservation PASS');
   console.log('Verified processor SHA256 operator=' + sha(scripts.operator) + ' response=' + sha(scripts.response));
   console.log('Unified intake PASS: tag-added source / legacy references / names and capabilities / isolated aliases and exact DNS / non-YAML / quota exclusion, unknown, stale, expiry, fingerprint / atomic refusal');
-})().catch(error => { console.error(error.stack); process.exitCode = 1; });
+  return { candidate, environment, node, subs, scripts, quota, rolloutExport: YAML.parse(lateSource.transform(lateNodes).body) };
+}
+
+module.exports = { runUnifiedChecks };
+
+if (require.main === module) {
+  runUnifiedChecks({
+    intake: require('../../maintenance/sub-store-unified.cjs'),
+    settings: { excludeFlowSources: ['reserve'], countAllCollections: ['sample-reserve'] },
+    profileRoot: path.resolve(__dirname, '../..'),
+  }).catch(error => { console.error(error.stack); process.exitCode = 1; });
+}
