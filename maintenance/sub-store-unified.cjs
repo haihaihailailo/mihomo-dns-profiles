@@ -4,6 +4,8 @@
 const crypto = require('node:crypto');
 const { applyNodeServerAliases } = require('../.github/scripts/node_server_aliases.cjs');
 
+const { nodeBootstrapDefaults } = require('../.github/scripts/node_bootstrap_defaults.cjs');
+
 function unifiedTools() {
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const map = o => o !== null && typeof o === 'object' && !Array.isArray(o);
@@ -59,26 +61,6 @@ function unifiedTools() {
     const values = Array.isArray(value) ? value : [value];
     if (!values.length || values.length > 16 || !values.every(s => typeof s === 'string' && s.length > 0 && s.length <= 2048 && !/[\r\n]/.test(s))) fail('invalid node resolver');
     return value;
-  }
-  function nodeBootstrapDefaults(value) {
-    // Unscoped upstream defaults can describe a local application listener or ordinary
-    // public bootstrap DNS. Neither is a private node resolver to carry to another device.
-    const publicHosts = new Set(['dns.alidns.com', 'doh.pub', 'dns.google', 'cloudflare-dns.com',
-      '1.1.1.1', '1.0.0.1', '8.8.8.8', '8.8.4.4', '223.5.5.5', '223.6.6.6', '119.29.29.29', '9.9.9.9']);
-    const resolvers = (Array.isArray(value) ? value : [value]).filter(s => {
-      let u; try { u = new URL(s); } catch { return false; }
-      const host = u.hostname.replace(/^\[|\]$/g, '').toLowerCase();
-      const ipv4 = /^\d+\.\d+\.\d+\.\d+$/.test(host);
-      if (host === 'localhost' || host.endsWith('.localhost') || (ipv4 && (/^(?:0\.|127\.|10\.|192\.168\.|169\.254\.)/.test(host) ||
-          /^172\.(?:1[6-9]|2\d|3[01])\./.test(host) || /^100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host))) ||
-          host === '::' || host === '::1' || (host.includes(':') && /^(?:f[cd]|fe80:)/.test(host))) return false;
-      const standardPort = !u.port || (u.protocol === 'https:' && u.port === '443') ||
-        (['tls:', 'quic:'].includes(u.protocol) && u.port === '853') || (u.protocol === 'udp:' && u.port === '53');
-      const ordinaryPublic = publicHosts.has(host) && standardPort && !u.search && !u.username && !u.password &&
-        (u.pathname === '/dns-query' || u.pathname === '/' || u.pathname === '');
-      return !ordinaryPublic;
-    }).map(s => s.includes('#') ? s : s + '#DIRECT');
-    return [...new Set(resolvers)];
   }
   function matching(key, host) {
     const normalized = domain(key);
@@ -545,7 +527,7 @@ function buildUnifiedScripts(overrides = {}) {
       ![settings.excludeFlowSources, settings.countAllCollections].every(list =>
         Array.isArray(list) && list.length <= 256 && list.every(label)) ||
       !label(settings.reserveLabel) || !label(settings.reserveTag)) throw Error('invalid unified settings');
-  const common = '// Collection-wide source-isolated intake; no public policy injection.\n' + unifiedTools.toString() + '\n';
+  const common = '// Collection-wide source-isolated intake; no public policy injection.\n' + nodeBootstrapDefaults.toString() + '\n' + unifiedTools.toString() + '\n';
   return {
     operator: common + 'const UNIFIED_SETTINGS = ' + JSON.stringify(settings) + ';\n' +
       applyNodeServerAliases.toString() + '\n' + flowNumberHeader.toString() + '\n' + unifiedFlow.toString() + '\n' +

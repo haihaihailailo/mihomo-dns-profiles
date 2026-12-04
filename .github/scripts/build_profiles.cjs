@@ -7,6 +7,7 @@ const YAML = require("yaml");
 const { renderRouterProfiles, renderRouterOverrides } = require("./build_router_profiles.cjs");
 const { consolidateGroups } = require("./consolidate_groups.cjs");
 const { tuneMihomo } = require("./tune_mihomo.cjs");
+const { nodeBootstrapDefaults } = require("./node_bootstrap_defaults.cjs");
 const { applyNodeServerAliases } = require("./node_server_aliases.cjs");
 const { unwrapInThGuard } = require("./in_th_guard.cjs");
 const { annotateYaml, annotateJs } = require("./config_comments.cjs");
@@ -160,7 +161,7 @@ function environmentSettings(base, environment) {
   };
 }
 
-// 此函数同时用于生成 YAML 和生成的 JS 入口，不引用外部变量。
+// 地区 DNS 和默认选择在构建时确定。
 function applyEnvironment(config, settings) {
   Object.assign(config.dns, JSON.parse(JSON.stringify(settings.dns)));
   for (const [name, preferred] of Object.entries(settings.defaults)) {
@@ -174,15 +175,18 @@ function applyEnvironment(config, settings) {
   return config;
 }
 
+function sharedRuntime(base) {
+  return `// 内部生成文件：shared.yaml + shared_runtime.js；请勿手改或单独导入。\nconst OVERRIDE = ${JSON.stringify(base, null, 2)};\n\n${read(".github/config/shared_runtime.js")}`;
+}
+
 function renderSharedJs(base = parse(read(".github/config/shared.yaml"))) {
-  return annotateJs(`// 内部生成文件：shared.yaml + shared_runtime.js；请勿手改或单独导入。\nconst OVERRIDE = ${JSON.stringify(base, null, 2)};\n\n${read(".github/config/shared_runtime.js")}`);
+  return annotateJs(sharedRuntime(base));
 }
 
 function renderProfiles() {
   const yamlSource = read(".github/config/shared.yaml");
   const base = parse(yamlSource);
-  const jsSource = renderSharedJs(base);
-  assert.deepEqual(normalize(base), normalize(evaluate(jsSource)), "生成的共同 JS 必须保留 YAML 全配置");
+  assert.deepEqual(normalize(base), normalize(evaluate(renderSharedJs(base))), "生成的共同 JS 必须保留 YAML 全配置");
   return ["国内", "国外"].map(environment => {
     const settings = environmentSettings(base, environment);
     const detailedConfig = applyEnvironment(clone(base), settings);
@@ -193,7 +197,7 @@ function renderProfiles() {
     const note = `由 .github/scripts/build_profiles.cjs 生成，请勿手改。\n手机/电脑共用同一地区入口；国内版 / 国外版只选一套、一个格式，不要叠加旧国内补充层或内部共同源码。TUN 网络栈（stack）、自动路由（auto-route）、自动检测出口接口（auto-detect-interface）、严格路由（strict-route）、统一延迟（unified-delay）、顶层 IPv6 / 运行模式由各自客户端决定；DNS 双栈 fake-ip 由本配置提供。`;
     // 输出完整配置供单次导入，保留共有规则与 provider；不要复制本机订阅和手选状态。
     const yaml = annotateYaml(`${displayName} · YAML覆写；${note}`.split("\n").map(line => `# ${line}\n`).join("") + YAML.stringify(config, { lineWidth: 0, aliasDuplicateObjects: false }));
-    const js = annotateJs(`// ${displayName} · JS覆写；${note.replace(/\n/g, "\n// ")}\nconst applySharedConfig = (() => {\n${jsSource}\nreturn main;\n})();\n\nconst ENVIRONMENT = ${JSON.stringify(settings, null, 2)};\n\n${applyEnvironment.toString()}\n\n${consolidateGroups.toString()}\n\n${tuneMihomo.toString()}\n\n// 动态节点别名仅适用于 JS：每次从输入订阅读取 hosts，不固定 IP。\n${applyNodeServerAliases.toString()}\n\nfunction main(config) {\n  return tuneMihomo(consolidateGroups(applyEnvironment(applySharedConfig(applyNodeServerAliases(config)), ENVIRONMENT), ${environment === "国内"}));\n}\n`);
+    const js = annotateJs(`// ${displayName} · JS覆写；${note.replace(/\n/g, "\n// ")}\nconst applySharedConfig = (() => {\n${sharedRuntime(detailedConfig)}\nreturn main;\n})();\n\n${nodeBootstrapDefaults.toString()}\n\n${consolidateGroups.toString()}\n\n${tuneMihomo.toString()}\n\n// 动态节点别名仅适用于 JS：每次从输入订阅读取 hosts，不固定 IP。\n${applyNodeServerAliases.toString()}\n\nfunction main(config) {\n  const resolvers = nodeBootstrapDefaults(config.dns?.["proxy-server-nameserver"], true);\n  const merged = applySharedConfig(applyNodeServerAliases(config));\n  if (resolvers.length) merged.dns["proxy-server-nameserver"] = resolvers;\n  return tuneMihomo(consolidateGroups(merged, ${environment === "国内"}));\n}\n`);
     assert.deepEqual(normalize(parse(yaml)), normalize(evaluate(js)), `${stem} YAML/JS 不同步`);
     return { environment, stem, yaml, js, config, consolidatedConfig, detailedConfig, settings, base };
   });
