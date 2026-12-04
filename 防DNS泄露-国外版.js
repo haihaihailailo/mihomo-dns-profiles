@@ -152,39 +152,36 @@ const OVERRIDE = {
     ],
     // 配置说明：启动解析器，用于解析 DNS 上游的域名。
     "default-nameserver": [
-      "https://223.5.5.5/dns-query",
-      "https://1.1.1.1/dns-query"
+      "https://1.1.1.1/dns-query",
+      "https://8.8.8.8/dns-query"
     ],
     // 配置说明：常规解析器；更具体的 nameserver-policy 可以优先接管。
     "nameserver": [
-      "https://223.5.5.5/dns-query",
-      "https://doh.pub/dns-query"
-    ],
-    // 配置说明：备用解析器；空数组表示当前配置不启用此列表。
-    "fallback": [
       "https://1.1.1.1/dns-query#节点选择",
       "https://8.8.8.8/dns-query#节点选择"
     ],
+    // 配置说明：备用解析器；空数组表示当前配置不启用此列表。
+    "fallback": [],
     // 配置说明：控制主/备用解析结果的选择条件。
     "fallback-filter": {
       // 配置说明：是否按 GeoIP 条件筛选 DNS 结果。
-      "geoip": true,
-      // 配置说明：GeoIP 筛选使用的地区代码。
-      "geoip-code": "CN",
+      "geoip": false,
       // 配置说明：参与当前 DNS 结果筛选的 IP 网段。
-      "ipcidr": [
-        "240.0.0.0/4"
-      ]
+      "ipcidr": [],
+      // 配置说明：参与当前 DNS 筛选的域名条件。
+      "domain": [],
+      // 配置说明：参与当前 DNS 筛选的域名集合。
+      "geosite": []
     },
     // 配置说明：专门解析代理节点域名，避免解析依赖尚未建立的节点连接。
     "proxy-server-nameserver": [
       "https://1.1.1.1/dns-query#DIRECT",
-      "https://223.5.5.5/dns-query#DIRECT"
+      "https://8.8.8.8/dns-query#DIRECT"
     ],
     // 配置说明：为直连目标提供解析器。
     "direct-nameserver": [
-      "https://1.1.1.1/dns-query",
-      "https://8.8.8.8/dns-query"
+      "https://1.1.1.1/dns-query#DIRECT",
+      "https://8.8.8.8/dns-query#DIRECT"
     ],
     // 配置说明：直连目标解析仍允许采用域名专用 nameserver-policy。
     "direct-nameserver-follow-policy": true,
@@ -192,158 +189,1303 @@ const OVERRIDE = {
     "nameserver-policy": {
       // 配置说明：命中域名集合 rule-set:private 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:private": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 perplexity.ai 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "perplexity.ai": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 perplexity.ai 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".perplexity.ai": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 perplexity.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "perplexity.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 perplexity.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".perplexity.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 pplx.ai 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "pplx.ai": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 pplx.ai 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".pplx.ai": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 ppl-ai-file-upload.s3.amazonaws.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ppl-ai-file-upload.s3.amazonaws.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 pplx-res.cloudinary.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "pplx-res.cloudinary.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 cursor-cdn.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "cursor-cdn.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 cursor-cdn.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".cursor-cdn.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 cursor.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "cursor.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 cursor.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".cursor.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 cursor.sh 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "cursor.sh": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 cursor.sh 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".cursor.sh": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 cursorapi.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "cursorapi.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 cursorapi.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".cursorapi.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 codeium.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "codeium.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 codeium.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".codeium.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 codeiumdata.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "codeiumdata.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 codeiumdata.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".codeiumdata.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 windsurf.build 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "windsurf.build": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 windsurf.build 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".windsurf.build": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 windsurf.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "windsurf.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 windsurf.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".windsurf.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 chatgpt.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "chatgpt.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 chatgpt.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".chatgpt.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 openai.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "openai.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 openai.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".openai.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 oaistatic.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "oaistatic.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 oaistatic.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".oaistatic.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 oaiusercontent.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "oaiusercontent.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：域名 oaiusercontent.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".oaiusercontent.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：精确域名 copilot.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "copilot.microsoft.com": [
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
       ],
       // 配置说明：精确域名 aweme.snssdk.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "aweme.snssdk.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 is.snssdk.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "is.snssdk.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 getui.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "getui.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：域名 getui.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".getui.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 getui.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "getui.net": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：域名 getui.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".getui.net": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 gepush.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "gepush.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：域名 gepush.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".gepush.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 igexin.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "igexin.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：域名 igexin.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".igexin.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 aliapp.org 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "aliapp.org": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：域名 aliapp.org 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".aliapp.org": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：精确域名 download.nvidia.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "download.nvidia.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 download.nvidia.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".download.nvidia.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 download.nvidia.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "download.nvidia.cn": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 download.nvidia.cn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".download.nvidia.cn": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 ota.nvidia.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "ota.nvidia.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 gfwsl.geforce.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "gfwsl.geforce.cn": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 windowsupdate.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "windowsupdate.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 windowsupdate.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".windowsupdate.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 download.windowsupdate.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "download.windowsupdate.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 download.windowsupdate.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".download.windowsupdate.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "mp.microsoft.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".mp.microsoft.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 delivery.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "delivery.mp.microsoft.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 delivery.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".delivery.mp.microsoft.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 dl.delivery.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "dl.delivery.mp.microsoft.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：域名 dl.delivery.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".dl.delivery.mp.microsoft.com": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 googleapis.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "googleapis.cn": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
       ],
       // 配置说明：域名 googleapis.cn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       ".googleapis.cn": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 steamcontent.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steamcontent.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 steamcontent.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".steamcontent.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 dl.steam.clngaa.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "dl.steam.clngaa.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 dl.steam.ksyna.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "dl.steam.ksyna.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 st.dl.bscstorage.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "st.dl.bscstorage.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 st.dl.eccdnx.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "st.dl.eccdnx.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 st.dl.pinyuncloud.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "st.dl.pinyuncloud.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 steampipe.steamcontent.tnkjmec.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steampipe.steamcontent.tnkjmec.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 steampowered.com.8686c.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steampowered.com.8686c.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 steamstatic.com.8686c.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steamstatic.com.8686c.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 lv.queniujq.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "lv.queniujq.cn": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 xz.pphimalayanrt.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "xz.pphimalayanrt.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 steampowered.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steampowered.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 steampowered.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".steampowered.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 steamcommunity.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steamcommunity.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 steamcommunity.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".steamcommunity.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 steamstatic.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "steamstatic.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 steamstatic.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".steamstatic.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 epicgames.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "epicgames.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 epicgames.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".epicgames.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 epicgamescdn.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "epicgamescdn.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 epicgamescdn.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".epicgamescdn.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 battle.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "battle.net": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 battle.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".battle.net": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 blizzard.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "blizzard.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 blizzard.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".blizzard.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 riotgames.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "riotgames.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 riotgames.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".riotgames.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 ubisoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ubisoft.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 ubisoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".ubisoft.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 ea.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ea.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：域名 ea.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".ea.com": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
+      ],
+      // 配置说明：精确域名 accounts.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "accounts.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 accounts.google.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".accounts.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 accounts.youtube.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "accounts.youtube.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 accounts.youtube.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".accounts.youtube.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 play.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "play.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 dl.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "dl.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 dl-ssl.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "dl-ssl.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 android.apis.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "android.apis.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 android.clients.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "android.clients.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 android.googleapis.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "android.googleapis.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 gstatic.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gstatic.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 gstatic.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gstatic.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 googleusercontent.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "googleusercontent.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 googleusercontent.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".googleusercontent.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 gvt1.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gvt1.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 gvt1.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gvt1.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 gvt2.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gvt2.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 gvt2.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gvt2.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 gvt3.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gvt3.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 gvt3.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gvt3.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 ggpht.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ggpht.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 ggpht.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".ggpht.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 xn--ngstr-lra8j.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "xn--ngstr-lra8j.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：域名 xn--ngstr-lra8j.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".xn--ngstr-lra8j.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 mtalk.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "mtalk.google.com": [
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
+      ],
+      // 配置说明：精确域名 github.io 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "github.io": [
+        "https://1.1.1.1/dns-query#GitHub",
+        "https://8.8.8.8/dns-query#GitHub"
+      ],
+      // 配置说明：域名 github.io 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".github.io": [
+        "https://1.1.1.1/dns-query#GitHub",
+        "https://8.8.8.8/dns-query#GitHub"
+      ],
+      // 配置说明：精确域名 v2rayse.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "v2rayse.com": [
+        "https://1.1.1.1/dns-query#GitHub",
+        "https://8.8.8.8/dns-query#GitHub"
+      ],
+      // 配置说明：精确域名 displaycatalog.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "displaycatalog.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 displaycatalog.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".displaycatalog.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 prod.do.dsp.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "prod.do.dsp.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 prod.do.dsp.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".prod.do.dsp.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 do.dsp.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "do.dsp.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 do.dsp.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".do.dsp.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 update.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "update.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 update.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".update.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 wns.windows.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "wns.windows.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 wns.windows.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".wns.windows.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 windows.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "windows.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 windows.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".windows.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 msedge.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "msedge.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 msedge.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".msedge.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 microsoftonline.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "microsoftonline.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 microsoftonline.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".microsoftonline.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 msauth.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "msauth.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 msauth.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".msauth.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 live.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "live.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 live.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".live.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 storecatalogrevocation.storequality.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "storecatalogrevocation.storequality.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 storecatalogrevocation.storequality.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".storecatalogrevocation.storequality.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 img-prod-cms-rt-microsoft-com.akamaized.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "img-prod-cms-rt-microsoft-com.akamaized.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 img-prod-cms-rt-microsoft-com.akamaized.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".img-prod-cms-rt-microsoft-com.akamaized.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 img-s-msn-com.akamaized.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "img-s-msn-com.akamaized.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 img-s-msn-com.akamaized.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".img-s-msn-com.akamaized.net": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 manage.devcenter.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "manage.devcenter.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 manage.devcenter.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".manage.devcenter.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 share.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "share.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 share.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".share.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 pipe.aria.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "pipe.aria.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 pipe.aria.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".pipe.aria.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 api.cdp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "api.cdp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 api.cdp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".api.cdp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 storeedgefd.dsx.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "storeedgefd.dsx.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 livetileedge.dsx.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "livetileedge.dsx.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 licensing.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "licensing.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 tsfe.trafficshaping.dsp.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "tsfe.trafficshaping.dsp.mp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 adl.windows.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "adl.windows.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 ctldl.windowsupdate.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ctldl.windowsupdate.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 definitionupdates.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "definitionupdates.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 msedge.api.cdp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "msedge.api.cdp.microsoft.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 x.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "x.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 x.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".x.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 twitter.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "twitter.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 twitter.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".twitter.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 t.co 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "t.co": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 t.co 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".t.co": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 twimg.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "twimg.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 twimg.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".twimg.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 facebook.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "facebook.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 facebook.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".facebook.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 facebook.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "facebook.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 facebook.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".facebook.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 fbcdn.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "fbcdn.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 fbcdn.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".fbcdn.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 messenger.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "messenger.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 messenger.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".messenger.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 instagram.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "instagram.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 instagram.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".instagram.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 cdninstagram.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "cdninstagram.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 cdninstagram.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".cdninstagram.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 threads.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "threads.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 threads.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".threads.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 whatsapp.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "whatsapp.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 whatsapp.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".whatsapp.com": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 whatsapp.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "whatsapp.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：域名 whatsapp.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".whatsapp.net": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：精确域名 zalo.me 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "zalo.me": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 zalo.me 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".zalo.me": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 zaloapp.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "zaloapp.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 zaloapp.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".zaloapp.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 grab.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "grab.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 grab.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".grab.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 gojek.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gojek.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 gojek.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gojek.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 nhaccuatui.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "nhaccuatui.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 nhaccuatui.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".nhaccuatui.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 vnexpress.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "vnexpress.net": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 vnexpress.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".vnexpress.net": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 zalopay.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "zalopay.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 zalopay.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".zalopay.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 shopeefood.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "shopeefood.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 shopeefood.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".shopeefood.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 techcombank.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "techcombank.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 techcombank.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".techcombank.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 biz.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "biz.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 biz.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".biz.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 info.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "info.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 info.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".info.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 name.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "name.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 name.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".name.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 pro.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "pro.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 pro.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".pro.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 baomoi.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "baomoi.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 baomoi.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".baomoi.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 thegioididong.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "thegioididong.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 thegioididong.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".thegioididong.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 dienmayxanh.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "dienmayxanh.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 dienmayxanh.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".dienmayxanh.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 bachhoaxanh.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "bachhoaxanh.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 bachhoaxanh.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".bachhoaxanh.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 gearvn.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gearvn.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 gearvn.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gearvn.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 nguyenkim.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "nguyenkim.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 nguyenkim.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".nguyenkim.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 hoanghamobile.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "hoanghamobile.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 hoanghamobile.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".hoanghamobile.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 ahamove.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ahamove.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 ahamove.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".ahamove.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 fpt.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "fpt.net": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 fpt.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".fpt.net": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 ghnexpress.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "ghnexpress.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 ghnexpress.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".ghnexpress.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 vietnamairlines.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "vietnamairlines.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 vietnamairlines.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".vietnamairlines.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 vietjetair.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "vietjetair.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 vietjetair.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".vietjetair.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 bambooairways.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "bambooairways.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 bambooairways.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".bambooairways.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 vexere.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "vexere.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 vexere.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".vexere.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 traveloka.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "traveloka.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 traveloka.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".traveloka.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 chotot.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "chotot.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 chotot.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".chotot.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 muaban.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "muaban.net": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 muaban.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".muaban.net": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 vietnamworks.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "vietnamworks.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 vietnamworks.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".vietnamworks.com": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 msftconnecttest.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "msftconnecttest.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 msftconnecttest.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".msftconnecttest.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：精确域名 msftncsi.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "msftncsi.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：域名 msftncsi.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".msftncsi.com": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
       ],
       // 配置说明：精确域名 in.th 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "in.th": [
@@ -357,68 +1499,183 @@ const OVERRIDE = {
       ],
       // 配置说明：命中域名集合 rule-set:openai 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:openai": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
       ],
       // 配置说明：命中域名集合 rule-set:anthropic 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:anthropic": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
       ],
       // 配置说明：命中域名集合 rule-set:google-gemini 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:google-gemini": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
       ],
       // 配置说明：命中域名集合 rule-set:github-copilot 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:github-copilot": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#AI",
+        "https://8.8.8.8/dns-query#AI"
+      ],
+      // 配置说明：命中域名集合 rule-set:bilibili 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:bilibili": [
+        "https://1.1.1.1/dns-query#哔哩哔哩港澳台",
+        "https://8.8.8.8/dns-query#哔哩哔哩港澳台"
+      ],
+      // 配置说明：命中域名集合 rule-set:biliintl 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:biliintl": [
+        "https://1.1.1.1/dns-query#哔哩哔哩港澳台",
+        "https://8.8.8.8/dns-query#哔哩哔哩港澳台"
       ],
       // 配置说明：命中域名集合 rule-set:steam-cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:steam-cn": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
       ],
       // 配置说明：命中域名集合 rule-set:category-games-cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:category-games-cn": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
       ],
-      // 配置说明：命中域名集合 rule-set:wechat 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:wechat": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+      // 配置说明：命中域名集合 rule-set:steam 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:steam": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
       ],
-      // 配置说明：命中域名集合 rule-set:alipay 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:alipay": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+      // 配置说明：命中域名集合 rule-set:category-games-global 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:category-games-global": [
+        "https://1.1.1.1/dns-query#游戏平台",
+        "https://8.8.8.8/dns-query#游戏平台"
       ],
       // 配置说明：命中域名集合 rule-set:github 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:github": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#GitHub",
+        "https://8.8.8.8/dns-query#GitHub"
       ],
       // 配置说明：命中域名集合 rule-set:microsoft 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:microsoft": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：命中域名集合 rule-set:apple 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:apple": [
+        "https://1.1.1.1/dns-query#DIRECT",
+        "https://8.8.8.8/dns-query#DIRECT"
+      ],
+      // 配置说明：命中域名集合 rule-set:wechat 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:wechat": [
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
+      ],
+      // 配置说明：命中域名集合 rule-set:alipay 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:alipay": [
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：命中域名集合 rule-set:google 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:google": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#谷歌服务",
+        "https://8.8.8.8/dns-query#谷歌服务"
       ],
       // 配置说明：命中域名集合 rule-set:youtube 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:youtube": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
+        "https://1.1.1.1/dns-query#YouTube",
+        "https://8.8.8.8/dns-query#YouTube"
+      ],
+      // 配置说明：命中域名集合 rule-set:telegram 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:telegram": [
+        "https://1.1.1.1/dns-query#电报消息",
+        "https://8.8.8.8/dns-query#电报消息"
+      ],
+      // 配置说明：命中域名集合 rule-set:twitter 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:twitter": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：命中域名集合 rule-set:facebook 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:facebook": [
+        "https://1.1.1.1/dns-query#Meta / X",
+        "https://8.8.8.8/dns-query#Meta / X"
+      ],
+      // 配置说明：命中域名集合 rule-set:netflix 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:netflix": [
+        "https://1.1.1.1/dns-query#Netflix",
+        "https://8.8.8.8/dns-query#Netflix"
+      ],
+      // 配置说明：命中域名集合 rule-set:tiktok 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:tiktok": [
+        "https://1.1.1.1/dns-query#TikTok",
+        "https://8.8.8.8/dns-query#TikTok"
+      ],
+      // 配置说明：命中域名集合 rule-set:spotify 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "rule-set:spotify": [
+        "https://1.1.1.1/dns-query#Spotify",
+        "https://8.8.8.8/dns-query#Spotify"
+      ],
+      // 配置说明：业务分类「vn」的公共配置项。
+      "vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 com.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "com.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 com.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".com.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 net.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "net.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 net.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".net.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 org.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "org.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 org.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".org.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 edu.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "edu.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 edu.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".edu.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：精确域名 gov.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      "gov.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
+      ],
+      // 配置说明：域名 gov.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
+      ".gov.vn": [
+        "https://1.1.1.1/dns-query#越南服务",
+        "https://8.8.8.8/dns-query#越南服务"
       ],
       // 配置说明：命中域名集合 rule-set:cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:cn": [
-        "https://223.5.5.5/dns-query",
-        "https://doh.pub/dns-query"
+        "https://223.5.5.5/dns-query#国内服务",
+        "https://doh.pub/dns-query#国内服务"
       ],
       // 配置说明：命中域名集合 rule-set:geolocation-!cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
       "rule-set:geolocation-!cn": [
@@ -436,6 +1693,7 @@ const OVERRIDE = {
       "type": "select",
       // 配置说明：候选策略/节点列表；手选组首次默认取首项，已有保存选择可能优先。
       "proxies": [
+        "DIRECT",
         "自动选择",
         "香港-自动",
         "香港节点",
@@ -453,8 +1711,7 @@ const OVERRIDE = {
         "越南节点",
         "中国-自动",
         "中国节点",
-        "全部节点",
-        "DIRECT"
+        "全部节点"
       ],
       // 配置说明：组内为测速端点，规则提供器内为下载地址；端点可达不代表业务解锁。
       "url": "https://cp.cloudflare.com/generate_204",
@@ -557,6 +1814,7 @@ const OVERRIDE = {
       "type": "select",
       // 配置说明：候选策略/节点列表；手选组首次默认取首项，已有保存选择可能优先。
       "proxies": [
+        "DIRECT",
         "香港-自动",
         "新加坡-自动",
         "日本-自动",
@@ -565,8 +1823,7 @@ const OVERRIDE = {
         "新加坡节点",
         "日本节点",
         "美国节点",
-        "节点选择",
-        "DIRECT"
+        "节点选择"
       ],
       // 配置说明：组内为测速端点，规则提供器内为下载地址；端点可达不代表业务解锁。
       "url": "https://github.com/favicon.ico",
@@ -1010,7 +2267,7 @@ const OVERRIDE = {
       // 配置说明：测速成功所需的 HTTP 状态码。
       "expected-status": 204,
       // 配置说明：懒测速；仅在组被使用时执行周期检测，具体行为依客户端。
-      "lazy": false,
+      "lazy": true,
       // 配置说明：隐藏界面中的组，但仍可被其他策略引用。
       "hidden": true,
       // 配置说明：纳入客户端提供的全部节点，再按筛选条件取候选。
@@ -2624,1567 +3881,42 @@ function main(config) {
 return main;
 })();
 
-// 配置说明：所在地差异：DNS 与默认候选；不含私人节点或订阅。
-const ENVIRONMENT = {
-  // 配置说明：DNS 解析、缓存、fake-ip 和域名专用解析器设置。
-  "dns": {
-    // 配置说明：启动解析器，用于解析 DNS 上游的域名。
-    "default-nameserver": [
-      "https://1.1.1.1/dns-query",
-      "https://8.8.8.8/dns-query"
-    ],
-    // 配置说明：专门解析代理节点域名，避免解析依赖尚未建立的节点连接。
-    "proxy-server-nameserver": [
-      "https://1.1.1.1/dns-query#DIRECT",
-      "https://8.8.8.8/dns-query#DIRECT"
-    ],
-    // 配置说明：常规解析器；更具体的 nameserver-policy 可以优先接管。
-    "nameserver": [
-      "https://1.1.1.1/dns-query#节点选择",
-      "https://8.8.8.8/dns-query#节点选择"
-    ],
-    // 配置说明：备用解析器；空数组表示当前配置不启用此列表。
-    "fallback": [],
-    // 配置说明：控制主/备用解析结果的选择条件。
-    "fallback-filter": {
-      // 配置说明：是否按 GeoIP 条件筛选 DNS 结果。
-      "geoip": false,
-      // 配置说明：参与当前 DNS 结果筛选的 IP 网段。
-      "ipcidr": [],
-      // 配置说明：参与当前 DNS 筛选的域名条件。
-      "domain": [],
-      // 配置说明：参与当前 DNS 筛选的域名集合。
-      "geosite": []
-    },
-    // 配置说明：为直连目标提供解析器。
-    "direct-nameserver": [
-      "https://1.1.1.1/dns-query#DIRECT",
-      "https://8.8.8.8/dns-query#DIRECT"
-    ],
-    // 配置说明：直连目标解析仍允许采用域名专用 nameserver-policy。
-    "direct-nameserver-follow-policy": true,
-    // 配置说明：域名专用 DNS；保留顺序，专属业务应先于通用集合。
-    "nameserver-policy": {
-      // 配置说明：命中域名集合 rule-set:private 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:private": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 perplexity.ai 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "perplexity.ai": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 perplexity.ai 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".perplexity.ai": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 perplexity.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "perplexity.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 perplexity.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".perplexity.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 pplx.ai 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "pplx.ai": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 pplx.ai 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".pplx.ai": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 ppl-ai-file-upload.s3.amazonaws.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ppl-ai-file-upload.s3.amazonaws.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 pplx-res.cloudinary.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "pplx-res.cloudinary.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 cursor-cdn.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "cursor-cdn.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 cursor-cdn.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".cursor-cdn.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 cursor.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "cursor.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 cursor.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".cursor.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 cursor.sh 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "cursor.sh": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 cursor.sh 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".cursor.sh": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 cursorapi.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "cursorapi.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 cursorapi.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".cursorapi.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 codeium.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "codeium.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 codeium.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".codeium.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 codeiumdata.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "codeiumdata.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 codeiumdata.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".codeiumdata.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 windsurf.build 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "windsurf.build": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 windsurf.build 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".windsurf.build": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 windsurf.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "windsurf.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 windsurf.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".windsurf.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 chatgpt.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "chatgpt.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 chatgpt.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".chatgpt.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 openai.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "openai.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 openai.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".openai.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 oaistatic.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "oaistatic.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 oaistatic.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".oaistatic.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 oaiusercontent.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "oaiusercontent.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：域名 oaiusercontent.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".oaiusercontent.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 copilot.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "copilot.microsoft.com": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：精确域名 aweme.snssdk.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "aweme.snssdk.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 is.snssdk.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "is.snssdk.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 getui.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "getui.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：域名 getui.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".getui.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 getui.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "getui.net": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：域名 getui.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".getui.net": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 gepush.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gepush.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：域名 gepush.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gepush.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 igexin.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "igexin.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：域名 igexin.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".igexin.com": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 aliapp.org 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "aliapp.org": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：域名 aliapp.org 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".aliapp.org": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：精确域名 download.nvidia.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "download.nvidia.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 download.nvidia.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".download.nvidia.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 download.nvidia.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "download.nvidia.cn": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 download.nvidia.cn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".download.nvidia.cn": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 ota.nvidia.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ota.nvidia.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 gfwsl.geforce.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gfwsl.geforce.cn": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 windowsupdate.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "windowsupdate.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 windowsupdate.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".windowsupdate.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 download.windowsupdate.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "download.windowsupdate.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 download.windowsupdate.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".download.windowsupdate.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 delivery.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "delivery.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 delivery.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".delivery.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 dl.delivery.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "dl.delivery.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 dl.delivery.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".dl.delivery.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 googleapis.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "googleapis.cn": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 googleapis.cn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".googleapis.cn": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 steamcontent.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steamcontent.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 steamcontent.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".steamcontent.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 dl.steam.clngaa.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "dl.steam.clngaa.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 dl.steam.ksyna.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "dl.steam.ksyna.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 st.dl.bscstorage.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "st.dl.bscstorage.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 st.dl.eccdnx.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "st.dl.eccdnx.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 st.dl.pinyuncloud.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "st.dl.pinyuncloud.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 steampipe.steamcontent.tnkjmec.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steampipe.steamcontent.tnkjmec.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 steampowered.com.8686c.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steampowered.com.8686c.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 steamstatic.com.8686c.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steamstatic.com.8686c.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 lv.queniujq.cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "lv.queniujq.cn": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 xz.pphimalayanrt.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "xz.pphimalayanrt.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 steampowered.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steampowered.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 steampowered.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".steampowered.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 steamcommunity.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steamcommunity.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 steamcommunity.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".steamcommunity.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 steamstatic.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "steamstatic.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 steamstatic.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".steamstatic.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 epicgames.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "epicgames.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 epicgames.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".epicgames.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 epicgamescdn.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "epicgamescdn.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 epicgamescdn.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".epicgamescdn.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 battle.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "battle.net": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 battle.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".battle.net": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 blizzard.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "blizzard.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 blizzard.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".blizzard.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 riotgames.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "riotgames.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 riotgames.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".riotgames.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 ubisoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ubisoft.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 ubisoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".ubisoft.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 ea.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ea.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：域名 ea.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".ea.com": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：精确域名 accounts.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "accounts.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 accounts.google.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".accounts.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 accounts.youtube.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "accounts.youtube.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 accounts.youtube.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".accounts.youtube.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 play.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "play.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 dl.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "dl.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 dl-ssl.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "dl-ssl.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 android.apis.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "android.apis.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 android.clients.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "android.clients.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 android.googleapis.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "android.googleapis.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 gstatic.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gstatic.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 gstatic.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gstatic.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 googleusercontent.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "googleusercontent.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 googleusercontent.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".googleusercontent.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 gvt1.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gvt1.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 gvt1.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gvt1.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 gvt2.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gvt2.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 gvt2.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gvt2.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 gvt3.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gvt3.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 gvt3.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gvt3.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 ggpht.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ggpht.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 ggpht.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".ggpht.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 xn--ngstr-lra8j.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "xn--ngstr-lra8j.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：域名 xn--ngstr-lra8j.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".xn--ngstr-lra8j.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 mtalk.google.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "mtalk.google.com": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：精确域名 github.io 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "github.io": [
-        "https://1.1.1.1/dns-query#GitHub",
-        "https://8.8.8.8/dns-query#GitHub"
-      ],
-      // 配置说明：域名 github.io 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".github.io": [
-        "https://1.1.1.1/dns-query#GitHub",
-        "https://8.8.8.8/dns-query#GitHub"
-      ],
-      // 配置说明：精确域名 v2rayse.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "v2rayse.com": [
-        "https://1.1.1.1/dns-query#GitHub",
-        "https://8.8.8.8/dns-query#GitHub"
-      ],
-      // 配置说明：精确域名 displaycatalog.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "displaycatalog.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 displaycatalog.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".displaycatalog.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 prod.do.dsp.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "prod.do.dsp.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 prod.do.dsp.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".prod.do.dsp.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 do.dsp.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "do.dsp.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 do.dsp.mp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".do.dsp.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 update.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "update.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 update.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".update.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 wns.windows.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "wns.windows.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 wns.windows.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".wns.windows.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 windows.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "windows.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 windows.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".windows.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 msedge.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "msedge.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 msedge.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".msedge.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 microsoftonline.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "microsoftonline.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 microsoftonline.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".microsoftonline.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 msauth.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "msauth.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 msauth.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".msauth.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 live.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "live.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 live.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".live.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 storecatalogrevocation.storequality.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "storecatalogrevocation.storequality.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 storecatalogrevocation.storequality.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".storecatalogrevocation.storequality.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 img-prod-cms-rt-microsoft-com.akamaized.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "img-prod-cms-rt-microsoft-com.akamaized.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 img-prod-cms-rt-microsoft-com.akamaized.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".img-prod-cms-rt-microsoft-com.akamaized.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 img-s-msn-com.akamaized.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "img-s-msn-com.akamaized.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 img-s-msn-com.akamaized.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".img-s-msn-com.akamaized.net": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 manage.devcenter.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "manage.devcenter.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 manage.devcenter.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".manage.devcenter.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 share.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "share.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 share.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".share.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 pipe.aria.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "pipe.aria.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 pipe.aria.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".pipe.aria.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 api.cdp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "api.cdp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 api.cdp.microsoft.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".api.cdp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 storeedgefd.dsx.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "storeedgefd.dsx.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 livetileedge.dsx.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "livetileedge.dsx.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 licensing.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "licensing.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 tsfe.trafficshaping.dsp.mp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "tsfe.trafficshaping.dsp.mp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 adl.windows.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "adl.windows.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 ctldl.windowsupdate.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ctldl.windowsupdate.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 definitionupdates.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "definitionupdates.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 msedge.api.cdp.microsoft.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "msedge.api.cdp.microsoft.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 x.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "x.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 x.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".x.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 twitter.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "twitter.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 twitter.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".twitter.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 t.co 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "t.co": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 t.co 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".t.co": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 twimg.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "twimg.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 twimg.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".twimg.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 facebook.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "facebook.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 facebook.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".facebook.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 facebook.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "facebook.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 facebook.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".facebook.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 fbcdn.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "fbcdn.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 fbcdn.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".fbcdn.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 messenger.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "messenger.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 messenger.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".messenger.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 instagram.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "instagram.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 instagram.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".instagram.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 cdninstagram.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "cdninstagram.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 cdninstagram.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".cdninstagram.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 threads.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "threads.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 threads.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".threads.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 whatsapp.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "whatsapp.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 whatsapp.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".whatsapp.com": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 whatsapp.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "whatsapp.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：域名 whatsapp.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".whatsapp.net": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：精确域名 zalo.me 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "zalo.me": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 zalo.me 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".zalo.me": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 zaloapp.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "zaloapp.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 zaloapp.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".zaloapp.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 grab.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "grab.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 grab.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".grab.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 gojek.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gojek.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 gojek.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gojek.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 nhaccuatui.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "nhaccuatui.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 nhaccuatui.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".nhaccuatui.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 vnexpress.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "vnexpress.net": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 vnexpress.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".vnexpress.net": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 zalopay.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "zalopay.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 zalopay.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".zalopay.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 shopeefood.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "shopeefood.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 shopeefood.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".shopeefood.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 techcombank.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "techcombank.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 techcombank.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".techcombank.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 biz.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "biz.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 biz.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".biz.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 info.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "info.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 info.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".info.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 name.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "name.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 name.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".name.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 pro.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "pro.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 pro.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".pro.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 baomoi.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "baomoi.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 baomoi.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".baomoi.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 thegioididong.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "thegioididong.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 thegioididong.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".thegioididong.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 dienmayxanh.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "dienmayxanh.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 dienmayxanh.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".dienmayxanh.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 bachhoaxanh.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "bachhoaxanh.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 bachhoaxanh.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".bachhoaxanh.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 gearvn.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gearvn.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 gearvn.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gearvn.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 nguyenkim.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "nguyenkim.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 nguyenkim.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".nguyenkim.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 hoanghamobile.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "hoanghamobile.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 hoanghamobile.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".hoanghamobile.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 ahamove.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ahamove.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 ahamove.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".ahamove.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 fpt.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "fpt.net": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 fpt.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".fpt.net": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 ghnexpress.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "ghnexpress.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 ghnexpress.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".ghnexpress.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 vietnamairlines.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "vietnamairlines.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 vietnamairlines.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".vietnamairlines.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 vietjetair.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "vietjetair.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 vietjetair.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".vietjetair.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 bambooairways.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "bambooairways.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 bambooairways.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".bambooairways.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 vexere.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "vexere.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 vexere.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".vexere.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 traveloka.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "traveloka.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 traveloka.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".traveloka.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 chotot.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "chotot.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 chotot.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".chotot.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 muaban.net 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "muaban.net": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 muaban.net 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".muaban.net": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 vietnamworks.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "vietnamworks.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 vietnamworks.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".vietnamworks.com": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 msftconnecttest.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "msftconnecttest.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 msftconnecttest.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".msftconnecttest.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 msftncsi.com 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "msftncsi.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：域名 msftncsi.com 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".msftncsi.com": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：精确域名 in.th 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "in.th": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
-      ],
-      // 配置说明：域名 in.th 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".in.th": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
-      ],
-      // 配置说明：命中域名集合 rule-set:openai 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:openai": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：命中域名集合 rule-set:anthropic 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:anthropic": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：命中域名集合 rule-set:google-gemini 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:google-gemini": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：命中域名集合 rule-set:github-copilot 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:github-copilot": [
-        "https://1.1.1.1/dns-query#AI",
-        "https://8.8.8.8/dns-query#AI"
-      ],
-      // 配置说明：命中域名集合 rule-set:bilibili 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:bilibili": [
-        "https://1.1.1.1/dns-query#哔哩哔哩港澳台",
-        "https://8.8.8.8/dns-query#哔哩哔哩港澳台"
-      ],
-      // 配置说明：命中域名集合 rule-set:biliintl 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:biliintl": [
-        "https://1.1.1.1/dns-query#哔哩哔哩港澳台",
-        "https://8.8.8.8/dns-query#哔哩哔哩港澳台"
-      ],
-      // 配置说明：命中域名集合 rule-set:steam-cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:steam-cn": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：命中域名集合 rule-set:category-games-cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:category-games-cn": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：命中域名集合 rule-set:steam 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:steam": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：命中域名集合 rule-set:category-games-global 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:category-games-global": [
-        "https://1.1.1.1/dns-query#游戏平台",
-        "https://8.8.8.8/dns-query#游戏平台"
-      ],
-      // 配置说明：命中域名集合 rule-set:github 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:github": [
-        "https://1.1.1.1/dns-query#GitHub",
-        "https://8.8.8.8/dns-query#GitHub"
-      ],
-      // 配置说明：命中域名集合 rule-set:microsoft 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:microsoft": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：命中域名集合 rule-set:apple 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:apple": [
-        "https://1.1.1.1/dns-query#DIRECT",
-        "https://8.8.8.8/dns-query#DIRECT"
-      ],
-      // 配置说明：命中域名集合 rule-set:wechat 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:wechat": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：命中域名集合 rule-set:alipay 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:alipay": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：命中域名集合 rule-set:google 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:google": [
-        "https://1.1.1.1/dns-query#谷歌服务",
-        "https://8.8.8.8/dns-query#谷歌服务"
-      ],
-      // 配置说明：命中域名集合 rule-set:youtube 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:youtube": [
-        "https://1.1.1.1/dns-query#YouTube",
-        "https://8.8.8.8/dns-query#YouTube"
-      ],
-      // 配置说明：命中域名集合 rule-set:telegram 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:telegram": [
-        "https://1.1.1.1/dns-query#电报消息",
-        "https://8.8.8.8/dns-query#电报消息"
-      ],
-      // 配置说明：命中域名集合 rule-set:twitter 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:twitter": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：命中域名集合 rule-set:facebook 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:facebook": [
-        "https://1.1.1.1/dns-query#Meta / X",
-        "https://8.8.8.8/dns-query#Meta / X"
-      ],
-      // 配置说明：命中域名集合 rule-set:netflix 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:netflix": [
-        "https://1.1.1.1/dns-query#Netflix",
-        "https://8.8.8.8/dns-query#Netflix"
-      ],
-      // 配置说明：命中域名集合 rule-set:tiktok 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:tiktok": [
-        "https://1.1.1.1/dns-query#TikTok",
-        "https://8.8.8.8/dns-query#TikTok"
-      ],
-      // 配置说明：命中域名集合 rule-set:spotify 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:spotify": [
-        "https://1.1.1.1/dns-query#Spotify",
-        "https://8.8.8.8/dns-query#Spotify"
-      ],
-      // 配置说明：业务分类「vn」的公共配置项。
-      "vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 com.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "com.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 com.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".com.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 net.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "net.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 net.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".net.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 org.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "org.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 org.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".org.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 edu.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "edu.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 edu.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".edu.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：精确域名 gov.vn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "gov.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：域名 gov.vn 的子域 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      ".gov.vn": [
-        "https://1.1.1.1/dns-query#越南服务",
-        "https://8.8.8.8/dns-query#越南服务"
-      ],
-      // 配置说明：命中域名集合 rule-set:cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:cn": [
-        "https://223.5.5.5/dns-query#国内服务",
-        "https://doh.pub/dns-query#国内服务"
-      ],
-      // 配置说明：命中域名集合 rule-set:geolocation-!cn 使用下列解析器；Mihomo 地址尾部 #名称 指定解析连接策略。
-      "rule-set:geolocation-!cn": [
-        "https://1.1.1.1/dns-query#节点选择",
-        "https://8.8.8.8/dns-query#节点选择"
-      ]
+function nodeBootstrapDefaults(value, directOnly = false) {
+  // Unscoped upstream defaults can describe a local application listener or ordinary
+  // public bootstrap DNS. Neither is a private node resolver to carry to another device.
+  const publicHosts = new Set(['dns.alidns.com', 'doh.pub', 'dns.google', 'cloudflare-dns.com',
+    '1.1.1.1', '1.0.0.1', '8.8.8.8', '8.8.4.4', '223.5.5.5', '223.6.6.6', '119.29.29.29', '9.9.9.9']);
+  const resolvers = (Array.isArray(value) ? value : [value]).filter(s => {
+    if (typeof s !== 'string' || !s || s.length > 2048 || /[\s\\]/.test(s)) return false;
+    // A raw profile may name an outbound group that a regional override replaces.
+    // A resolver for the nodes themselves must be reachable before any such group works.
+    if (directOnly && (!/^(?:https|tls|quic|udp|tcp):\/\//i.test(s) ||
+        (s.includes('#') && !/^DIRECT(?:&|$)/.test(s.slice(s.indexOf('#') + 1))))) return false;
+    let u;
+    if (typeof URL === 'function') {
+      try { u = new URL(s); } catch { return false; }
+    } else {
+      // Embedded JS engines may only implement ECMAScript. Accept canonical DNS URLs here.
+      const parts = /^(https:|tls:|quic:|udp:|tcp:)\/\/(\[[0-9a-f:]+\]|[a-z0-9.-]+)(?::(\d{1,5}))?(\/[^?#]*)?(\?[^#]*)?(?:#.*)?$/i.exec(s);
+      if (!parts || Number(parts[3]) > 65535) return false;
+      u = { protocol: parts[1].toLowerCase(), hostname: parts[2], port: parts[3],
+        // 配置说明：业务分类「pathname」的公共配置项。
+        pathname: parts[4] || '', search: parts[5] };
     }
-  },
-  // 配置说明：业务分类「defaults」的公共配置项。
-  "defaults": {
-    // 配置说明：业务分类「节点选择」的公共配置项。
-    "节点选择": "DIRECT",
-    // 配置说明：业务分类「GitHub」的公共配置项。
-    "GitHub": "DIRECT"
-  },
-  // 配置说明：业务分类「lazyAutomatic」的公共配置项。
-  "lazyAutomatic": true
-};
-
-// 配置说明：将所在地 DNS 和默认选项应用到共同配置，随后进行分组精简。
-function applyEnvironment(config, settings) {
-  Object.assign(config.dns, JSON.parse(JSON.stringify(settings.dns)));
-  for (const [name, preferred] of Object.entries(settings.defaults)) {
-    const group = config["proxy-groups"].find(item => item.name === name);
-    if (!group || group.type !== "select" || !group.proxies.includes(preferred)) {
-      throw new Error(`环境首选策略不存在：${name} / ${preferred}`);
-    }
-    group.proxies = [preferred, ...group.proxies.filter(item => item !== preferred)];
-  }
-  if (settings.lazyAutomatic) config["proxy-groups"].find(item => item.name === "自动选择").lazy = true;
-  return config;
+    const host = u.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+    const ipv4 = /^\d+\.\d+\.\d+\.\d+$/.test(host);
+    if (directOnly && ((!host.includes('.') && !host.includes(':')) || /^(?:[0-9.]+|0x[0-9a-f.]+)$/.test(host) &&
+        (!ipv4 || host.split('.').some(part => String(Number(part)) !== part || Number(part) > 255)))) return false;
+    if (host === 'localhost' || host.endsWith('.localhost') || (ipv4 && (/^(?:0\.|127\.|10\.|192\.168\.|169\.254\.)/.test(host) ||
+        /^172\.(?:1[6-9]|2\d|3[01])\./.test(host) || /^100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host))) ||
+        host === '::' || host === '::1' || (host.includes(':') && (/^(?:f[cd]|fe[89ab][0-9a-f]:|::ffff:)/.test(host) || /^[0:]+(?:0|1)$/.test(host)))) return false;
+    const standardPort = !u.port || (u.protocol === 'https:' && u.port === '443') ||
+      (['tls:', 'quic:'].includes(u.protocol) && u.port === '853') || (u.protocol === 'udp:' && u.port === '53');
+    const ordinaryPublic = publicHosts.has(host) && standardPort && !u.search && !u.username && !u.password &&
+      (u.pathname === '/dns-query' || u.pathname === '/' || u.pathname === '');
+    return !ordinaryPublic;
+  }).map(s => s.includes('#') ? s : s + '#DIRECT');
+  return [...new Set(resolvers)];
 }
 
 // 配置说明：按环境精简策略组，并同步规则与 DNS 的策略引用；保留匹配条件及顺序。
@@ -4470,5 +4202,8 @@ function applyNodeServerAliases(config) {
 
 // 配置说明：客户端覆写入口：接收现有配置并返回合并结果；后续步骤可能由客户端再次合并。
 function main(config) {
-  return tuneMihomo(consolidateGroups(applyEnvironment(applySharedConfig(applyNodeServerAliases(config)), ENVIRONMENT), false));
+  const resolvers = nodeBootstrapDefaults(config.dns?.["proxy-server-nameserver"], true);
+  const merged = applySharedConfig(applyNodeServerAliases(config));
+  if (resolvers.length) merged.dns["proxy-server-nameserver"] = resolvers;
+  return tuneMihomo(consolidateGroups(merged, false));
 }

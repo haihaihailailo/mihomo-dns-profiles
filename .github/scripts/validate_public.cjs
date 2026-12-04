@@ -43,6 +43,22 @@ for (const profile of renderProfiles()) {
   assert.equal(output.proxies[0].udp, false);
   assert.equal(output.tun.enable, false);
   assert.equal(output.dns.listen, input.dns.listen);
+  const script = read(stem + '.js');
+  const resolver = 'https://resolver.example.test:8443/dns-query';
+  const policy = { 'relay.example': ['tls://resolver.example.test:853#DIRECT'] };
+  const raw = { ...input, dns: { ...input.dns, 'proxy-server-nameserver': [resolver],
+    'proxy-server-nameserver-policy': policy } };
+  const direct = evaluate(script, raw);
+  assert.deepEqual(direct.dns['proxy-server-nameserver'], [resolver + '#DIRECT']);
+  assert.deepEqual(direct.dns['proxy-server-nameserver-policy'], policy);
+  assert.deepEqual(direct.dns['nameserver-policy'], config.dns['nameserver-policy']);
+  assert.deepEqual(evaluate(script, direct), direct);
+  for (const defaults of [[], ['udp://127.0.0.1:7874', 'udp://10.0.0.1:53', 'tls://[::1]:853'],
+    ['https://resolver.example.test/dns-query#removed-group', 'ftp://resolver.example.test'],
+    ['https://1.1.1.1/dns-query#DIRECT', 'https://doh.pub/dns-query#DIRECT']]) {
+    const fallback = evaluate(script, { ...input, dns: { 'proxy-server-nameserver': defaults } });
+    assert.deepEqual(fallback.dns['proxy-server-nameserver'], config.dns['proxy-server-nameserver']);
+  }
   assert.deepEqual(output.rules, parse(read(stem + '.yaml')).rules);
   assert(config.rules.includes('RULE-SET,openai,AI'));
   assert(config.dns['nameserver-policy']['rule-set:openai'].every(url => url.endsWith('#AI')));
